@@ -216,21 +216,38 @@ export function parseDartXml(name: string, xml: string): DartFile {
  * 1, 2, 3… 차례로 이어지는 문단을 주석 머리로 보고 그 사이를 주석 하나로 묶는다.
  * shortcut: 번호가 건너뛰거나 표 안에 머리를 둔 보고서는 나뉘지 않는다 — 그런 회사가 나오면 규칙을 늘린다.
  */
+// "2.13 종업원급여" 같은 하위 번호는 주석 머리가 아니다.
+const HEAD = /^(\d{1,3})\s*\.\s*(?!\d)(\S.*)$/;
 function splitNotes(el: Element, idPrefix: string): TocNode[] {
   // DART 사이트 본문 조각은 문단들을 감싸개 하나로 싼다 — 문단이 보일 때까지 들어간다.
   while (el.children.length === 1 && !/^(P|TABLE)$/.test(el.children[0].tagName)) el = el.children[0];
   const notes: TocNode[] = [];
   let next = 1;
-  for (const child of el.children) {
+  // 번호를 건너뛰는 회사가 있다. 굵은 제목이면 몇 번 건너뛰어도 받는다 —
+  // 본문 속 "4. …" 같은 목록을 주석 머리로 잘못 잡지 않게, 차례가 아니면 굵은 글씨(또는 표 묶음 제목)만.
+  const isHead = (n: number, bold: boolean) => n === next || (n > next && n <= next + 3 && bold);
+  for (const child of [...el.children]) {
     if (child.tagName === 'DTITLE') continue;
     // XBRL 주석은 주석마다 TABLE-GROUP 에 제목(DTITLE)을 단다 (한양디지텍 2026 3분기).
     const group = child.tagName === 'TABLE-GROUP';
-    const head = child.tagName === 'P' ? firstLine(child) : group ? child.querySelector(':scope > DTITLE')?.textContent?.trim() ?? '' : '';
-    const m = head.match(/^(\d{1,3})\s*\.\s*(\S.*)$/);
+    let head = child.tagName === 'P' ? firstLine(child) : group ? child.querySelector(':scope > DTITLE')?.textContent?.trim() ?? '' : '';
+    // 앞 주석의 각주 문단 끝에 다음 주석 머리가 굵은 SPAN 으로 붙어 오는 회사가 있다
+    // (올리브인터내셔널 2025 감사보고서: "<P>(*) …입니다.<SPAN B>8. 퇴직급여</SPAN>회사는…</P>"). 머리 앞에서 문단을 쪼갠다.
+    if (child.tagName === 'P' && !HEAD.test(head)) {
+      const span = [...child.children].find(s => {
+        const m = s.textContent?.trim().match(HEAD);
+        return m && isBold(s) && isHead(Number(m[1]), true);
+      });
+      if (span) {
+        const before = child.cloneNode(false) as Element;
+        while (child.firstChild !== span) before.append(child.firstChild!);
+        notes.at(-1)?.els.push(before);
+        head = firstLine(child);
+      }
+    }
+    const m = head.match(HEAD);
     const n = m ? Number(m[1]) : 0;
-    // 번호를 건너뛰는 회사가 있다 (진로발효 반기: 3 → 5). 굵은 제목이면 몇 번 건너뛰어도 받는다 —
-    // 본문 속 "4. …" 같은 목록을 주석 머리로 잘못 잡지 않게, 차례가 아니면 굵은 글씨(또는 표 묶음 제목)만.
-    if (m && (n === next || (n > next && n <= next + 3 && (group || isBold(child))))) {
+    if (m && isHead(n, group || isBold(child))) {
       next = n + 1;
       notes.push({ id: `${idPrefix}.${n}`, title: `${n}. ${noteTitle(m[2])}`.slice(0, 60), els: [], children: [] });
     }
@@ -245,7 +262,7 @@ function splitNotes(el: Element, idPrefix: string): TocNode[] {
  * shortcut: 본문 첫머리 낱말을 손으로 꼽았다 — 다른 첫머리로 붙는 회사가 나오면 목록에 더한다.
  */
 const BODY_START =
-  /\s*(?:\(\d+\)|[①-⑳]|-\s|(?:회사|연결실체|지배기업|(?:연결|별도)?재무제표)(?:는|은|의)\s|당(?:기|반기|분기)(?:말|와|\s중)|전(?:기|반기|분기)말)/;
+  /\s*(?:\(\d+\)|[①-⑳]|-\s|주식회사\s|(?:회사|연결실체|지배기업|(?:연결|별도)?재무제표)(?:는|은|의)\s|당(?:기|반기|분기)(?:말|와|\s중)|전(?:기|반기|분기)말)/;
 function noteTitle(rest: string): string {
   const i = rest.slice(2).search(BODY_START);
   return (i < 0 ? rest : rest.slice(0, i + 2)).trim();
@@ -262,8 +279,11 @@ function firstLine(el: Element): string {
   return text.replace(/\s+/g, ' ').trim();
 }
 
+// 원문 XML 은 굵은 글씨를 USERMARK="B" (또는 "F-BT12 B") 로 적는다 — "!B" 는 굵지 않음.
 const isBold = (el: Element) =>
-  [el, el.querySelector(':scope > span')].some(e => /bold/i.test(e?.getAttribute('style') ?? '')) ||
+  [el, el.querySelector(':scope > span')].some(
+    e => /bold/i.test(e?.getAttribute('style') ?? '') || /(?:^|\s)B(?:\s|$)/.test(e?.getAttribute('usermark') ?? ''),
+  ) ||
   el.querySelector(':scope > b') !== null;
 
 async function getPage(page: 'main.do' | 'viewer.do', params: string): Promise<string> {

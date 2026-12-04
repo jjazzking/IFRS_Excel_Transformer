@@ -35,7 +35,7 @@ ${node(2, 4, '주석', 4)}\n\t\t\tnode1['children'].push(node2);\n\t\ttreeData.p
 \t</option>
 </select></html>`;
 // 본문 조각(viewer.do) — 검토보고서 첫 화면은 꾸민 것(스크립트는 화면에 나오면 안 된다),
-// 주석은 실제 진로발효 2026 반기검토보고서 주석 원본 (번호 4 를 건너뛰고, 머리와 본문이 한 문단인 회사).
+// 주석은 실제 진로발효 2026 반기검토보고서 주석 원본 (번호 4 머리가 앞 문단 끝에 붙어 오고, 머리와 본문이 한 문단인 회사).
 const VIEWER_NOTES = require('fs').readFileSync(require('path').join(__dirname, 'fixtures/dart_viewer_jinro_notes.html'), 'utf8');
 const VIEWER_DO = '<html><head><title>x</title><script>var leak = 1;</script></head><body><div class="xforms">' +
   '<p>1. 일반사항</p><p>회사는 설립되었습니다.</p><p>2. 회계정책</p><table border="1"><tr><td>현금</td><td>100</td></tr></table></div></body></html>';
@@ -61,6 +61,7 @@ const MAIN = `<?xml version="1.0" encoding="utf-8"?>
 <THEAD><TR><TH ROWSPAN="2">구분</TH><TH>당기</TH></TR><TR><TH>금액</TH></TR></THEAD>
 <TBODY><TR><TE>현금</TE><TE ALIGN="RIGHT">1,234</TE></TR><TR><TU COLSPAN="2">합계 <SPAN>(5)</SPAN></TU></TR></TBODY></TABLE></TABLE-GROUP>
 <P>5. 건너뛴 번호</P><TABLE-GROUP><TITLE>3. 현금및현금성자산</TITLE></TABLE-GROUP><P>내용<IMAGE><IMG>a.jpg</IMG></IMAGE></P>
+<P><SPAN>(*) 각주입니다.</SPAN><SPAN USERMARK="F-BT12 B">4. 퇴직급여</SPAN>회사는 비용으로 계상합니다.</P>
 </SECTION-2></LIBRARY></SECTION-1></BODY></DOCUMENT>`;
 // 첨부는 옛 공시처럼 EUC-KR 로 담되, 선언은 utf-8 이라고 잘못 적어 둔다 (실제 옛 공시에서 글자가 깨졌던 경우).
 const ATT_TEXT = '<?xml version="1.0" encoding="utf-8"?><DOCUMENT><DOCUMENT-NAME>감사보고서</DOCUMENT-NAME><BODY><SECTION-1><TITLE>독립된 감사인의 감사보고서</TITLE><P>적정</P><P><script>alert(1)</script>x</P></SECTION-1></BODY></DOCUMENT>';
@@ -92,7 +93,10 @@ const ATT_TEXT = '<?xml version="1.0" encoding="utf-8"?><DOCUMENT><DOCUMENT-NAME
   await p.selectOption('select', '0');
   await p.getByRole('button', { name: '3. 연결재무제표 주석' }).waitFor();
   const toc = await p.locator('nav button').allInnerTexts(); console.log('toc', toc);
-  assert.deepStrictEqual(toc, ['표지','I. 회사의 개요','III. 재무에 관한 사항','3. 연결재무제표 주석','1. 일반적 사항','2. 중요한 회계정책','3. 현금및현금성자산']);
+  assert.deepStrictEqual(toc, ['표지','I. 회사의 개요','III. 재무에 관한 사항','3. 연결재무제표 주석','1. 일반적 사항','2. 중요한 회계정책','3. 현금및현금성자산','4. 퇴직급여']);
+  // 각주 문단 끝에 붙어 온 다음 주석 머리(올리브인터내셔널 2025) — 각주는 앞 주석에 남는다.
+  await p.getByRole('button', { name: '3. 현금및현금성자산' }).click();
+  assert((await p.locator('main div.overflow-auto.px-6').innerText()).includes('(*) 각주입니다.'));
   await p.getByRole('button', { name: 'I. 회사의 개요' }).click();
   console.log('sec1', await p.locator('main div.overflow-auto.px-6').innerHTML());
   await p.getByRole('button', { name: '2. 중요한 회계정책' }).click();
@@ -114,8 +118,8 @@ const ATT_TEXT = '<?xml version="1.0" encoding="utf-8"?><DOCUMENT><DOCUMENT-NAME
   await p.getByRole('button', { name: '35. 현금흐름표' }).waitFor();
   const notes = (await p.locator('nav button').allInnerTexts()).filter(t => /^\d+\. /.test(t));
   console.log('jinro notes', notes.length, JSON.stringify(notes));
-  assert.strictEqual(notes.length, 34); // 1~35 중 4 가 없다
-  assert.deepStrictEqual(notes.slice(0, 4), ['1. 회사의 개요', '2. 재무제표 작성기준', '3. 중요한 회계정책', '5. 현금 및 현금성자산']);
+  assert.strictEqual(notes.length, 35); // 4 는 3 의 마지막 문단 끝에 굵은 SPAN 으로 붙어 온다
+  assert.deepStrictEqual(notes.slice(0, 5), ['1. 회사의 개요', '2. 재무제표 작성기준', '3. 중요한 회계정책', '4. 부문정보', '5. 현금 및 현금성자산']);
   assert(notes.includes('20. 기타포괄손익누계액') && notes.includes('21. 이익잉여금') && notes.includes('28. 기타손실'));
   await p.getByRole('button', { name: '3. 중요한 회계정책' }).click();
   const half = await p.locator('main div.overflow-auto.px-6').innerText();
