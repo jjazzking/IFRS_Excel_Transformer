@@ -4,7 +4,7 @@
  "unit": 1,
  "source": "서울외국환중개 (www.smbs.biz)",
  "sourceUrl": "http://www.smbs.biz/ExRate/StdExRate.jsp",
- "fetchedAt": "2026-12-11T02:47:58+00:00",
+ "fetchedAt": "2026-12-12T02:41:07+00:00",
  "from": "2016-10-04",
  "to": "2026-12-11",
  "count": 2511,
@@ -2519,6 +2519,6 @@
   {"date": "2026-12-08", "rate": 1315.2, "change": -2.1, "open": 1313.0, "high": 1324.5, "low": 1311.7, "close1530": 1320.2, "volume": 15558.0},
   {"date": "2026-12-09", "rate": 1316.8, "change": 1.6, "open": 1322.0, "high": 1325.8, "low": 1317.1, "close1530": 1319.9, "volume": 11613.0},
   {"date": "2026-12-10", "rate": 1320.0, "change": 3.2, "open": 1320.5, "high": 1332.1, "low": 1315.9, "close1530": 1321.2, "volume": 11451.0},
-  {"date": "2026-12-11", "rate": 1319.6, "change": -0.4, "open": 0.0, "high": 0.0, "low": 0.0, "close1530": 0.0, "volume": 0.0}
+  {"date": "2026-12-11", "rate": 1319.6, "change": -0.4, "open": 1334.0, "high": 1335.3, "low": 1323.3, "close1530": 1327.7, "volume": 12149.0}
  ]
 }
