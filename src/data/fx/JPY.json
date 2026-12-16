@@ -4,10 +4,10 @@
  "unit": 100,
  "source": "서울외국환중개 (www.smbs.biz)",
  "sourceUrl": "http://www.smbs.biz/ExRate/StdExRate.jsp",
- "fetchedAt": "2026-12-15T06:54:07+00:00",
+ "fetchedAt": "2026-12-16T04:29:04+00:00",
  "from": "2016-10-04",
- "to": "2026-12-15",
- "count": 2513,
+ "to": "2026-12-16",
+ "count": 2514,
  "rows": [
   {"date": "2016-10-04", "rate": 1083.37, "change": -0.31, "crossRate": 101.72},
   {"date": "2016-10-05", "rate": 1074.79, "change": -8.58, "crossRate": 102.82},
@@ -2521,6 +2521,7 @@
   {"date": "2026-12-10", "rate": 819.44, "change": 0.31, "crossRate": 161.085},
   {"date": "2026-12-11", "rate": 816.53, "change": -2.91, "crossRate": 161.61},
   {"date": "2026-12-14", "rate": 824.82, "change": 8.29, "crossRate": 161.43},
-  {"date": "2026-12-15", "rate": 816.57, "change": -8.25, "crossRate": 161.835}
+  {"date": "2026-12-15", "rate": 816.57, "change": -8.25, "crossRate": 161.835},
+  {"date": "2026-12-16", "rate": 825.58, "change": 9.01, "crossRate": 161.79}
  ]
 }
