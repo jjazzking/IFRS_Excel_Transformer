@@ -95,7 +95,8 @@ export function generateSheetClipboard(
     row.cells.forEach((value, i) => {
       const col = table.columns[i];
       const isNum = typeof value === 'number';
-      const style = row.emphasis === 'total' ? totalStyle : isNum ? numStyle : styles.colATd;
+      const base = row.emphasis === 'total' ? totalStyle : isNum ? numStyle : styles.colATd;
+      const style = col?.asText ? `${base} mso-number-format:"\\@";` : base;
       body += `${shadedTdOpen(style, row.shades?.[i])}${escapeHtml(cellText(value, col?.digits)) || '&nbsp;'}</td>`;
     });
     body += '</tr>';

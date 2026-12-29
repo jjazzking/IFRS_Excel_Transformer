@@ -14,6 +14,7 @@ import { parsePastedRows } from './pasteRows';
 // shortcut: 주소 키는 2026-10-19 발급 개발키라 90일 뒤(2027-01 중순) 만료, 운영키를 받으면 Secret 을 바꾼다.
 const JUSO_KEY = import.meta.env?.VITE_JUSO_KEY ?? '';
 const VWORLD_KEY = import.meta.env?.VITE_VWORLD_KEY ?? '';
+export const JUSO_READY = Boolean(JUSO_KEY);
 export const LAND_PRICE_READY = Boolean(JUSO_KEY && VWORLD_KEY);
 
 export type LandPriceStatus = 'ok' | 'ambiguous' | 'notFound' | 'noPrice' | 'error' | 'blank';
@@ -34,12 +35,16 @@ export interface LandPriceRow {
   message?: string;
 }
 
-interface JusoItem {
+export interface JusoItem {
   admCd: string;
   mtYn: string;
   lnbrMnnm: string;
   lnbrSlno: string;
   jibunAddr: string;
+  roadAddrPart1: string;
+  zipNo: string;
+  emdNm: string;
+  liNm: string;
 }
 
 interface PriceField {
@@ -78,7 +83,7 @@ export function parsePastedAddresses(text: string): string[] {
 }
 
 /** '세종대로 110', '태평로1가 31', '삼평동 산 5' 처럼 도로명·동리 뒤에 번지가 오는 칸 */
-const ADDRESS_LIKE = /[가-힣](로|길|동|리|가)\s*(산\s*)?\d/;
+export const ADDRESS_LIKE = /[가-힣](로|길|동|리|가)\s*(산\s*)?\d/;
 
 function pickAddressCell(cells: string[]): string {
   return cells.find(v => ADDRESS_LIKE.test(v)) ?? cells.reduce((a, b) => (b.length > a.length ? b : a), '');
@@ -91,11 +96,11 @@ export function pickPrice(fields: PriceField[], year: string): PriceField | unde
     .sort((a, b) => (b.stdrMt + b.lastUpdtDt).localeCompare(a.stdrMt + a.lastUpdtDt))[0];
 }
 
-async function searchAddress(keyword: string): Promise<{ items: JusoItem[]; total: number }> {
+export async function searchAddress(keyword: string, count = 5): Promise<{ items: JusoItem[]; total: number }> {
   const q = new URLSearchParams({
     confmKey: JUSO_KEY,
     currentPage: '1',
-    countPerPage: '5',
+    countPerPage: String(count),
     keyword,
     resultType: 'json',
   });
@@ -166,18 +171,18 @@ export async function lookupLandPrice(input: string, year: string): Promise<Land
 }
 
 /** 붙여넣은 순서를 지킨 채, 몇 건씩 나눠 부른다 — 한꺼번에 수백 건을 쏘지 않게 */
-export async function lookupAll(
-  inputs: string[],
-  year: string,
-  onProgress: (rows: (LandPriceRow | null)[]) => void
-): Promise<LandPriceRow[]> {
-  const rows: (LandPriceRow | null)[] = inputs.map(() => null);
+export async function lookupAll<I, R>(
+  inputs: I[],
+  lookup: (input: I) => Promise<R>,
+  onProgress: (rows: (R | null)[]) => void
+): Promise<R[]> {
+  const rows: (R | null)[] = inputs.map(() => null);
   for (let i = 0; i < inputs.length; i += 5) {
-    const chunk = await Promise.all(inputs.slice(i, i + 5).map(a => lookupLandPrice(a, year)));
+    const chunk = await Promise.all(inputs.slice(i, i + 5).map(lookup));
     chunk.forEach((r, k) => (rows[i + k] = r));
     onProgress([...rows]);
   }
-  return rows as LandPriceRow[];
+  return rows as R[];
 }
 
 /** 공시는 보통 4월 말~5월 말. 6월 전이면 올해 값이 아직 없을 수 있어 지난해를 기본으로 한다 */
@@ -190,7 +195,7 @@ export function buildLandPriceTable(rows: LandPriceRow[], year: string): SheetTa
     columns: [
       { key: 'input', label: '주소', width: 40 },
       { key: 'jibun', label: '지번주소', width: 40 },
-      { key: 'pnu', label: 'PNU', width: 21 },
+      { key: 'pnu', label: 'PNU', asText: true, width: 21 },
       { key: 'price', label: '개별공시지가(원/㎡)', numeric: true, digits: 0, width: 18 },
       { key: 'base', label: '가격기준일', width: 12 },
       { key: 'announced', label: '공시일', width: 12 },

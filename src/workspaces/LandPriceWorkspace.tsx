@@ -11,6 +11,7 @@ import {
   buildLandPriceTable,
   defaultYear,
   lookupAll,
+  lookupLandPrice,
   parsePastedAddresses,
 } from '../utils/landPrice';
 
@@ -46,7 +47,7 @@ export default function LandPriceWorkspace({ onBackHome }: LandPriceWorkspacePro
     setRunning(true);
     setRunStarted(Date.now());
     setRows(inputs.map(() => null));
-    await lookupAll(inputs, year, setRows);
+    await lookupAll(inputs, a => lookupLandPrice(a, year), setRows);
     setRunning(false);
   };
 
