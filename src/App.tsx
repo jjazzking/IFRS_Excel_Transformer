@@ -4,6 +4,7 @@ import StandardsWorkspace from './workspaces/StandardsWorkspace';
 import FxWorkspace from './workspaces/FxWorkspace';
 import RatesWorkspace from './workspaces/RatesWorkspace';
 import LandPriceWorkspace from './workspaces/LandPriceWorkspace';
+import PostcodeWorkspace from './workspaces/PostcodeWorkspace';
 import StocksWorkspace from './workspaces/StocksWorkspace';
 import DartWorkspace from './workspaces/DartWorkspace';
 
@@ -52,6 +53,9 @@ export default function App() {
   }
   if (route === 'landprice') {
     return <LandPriceWorkspace onBackHome={() => go('home')} />;
+  }
+  if (route === 'postcode') {
+    return <PostcodeWorkspace onBackHome={() => go('home')} />;
   }
   if (route === 'stocks') {
     return <StocksWorkspace onBackHome={() => go('home')} />;

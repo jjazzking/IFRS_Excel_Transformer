@@ -105,6 +105,8 @@ export interface SheetColumn {
   numeric?: boolean;
   /** 소수 자릿수 — 환율은 통화마다 다르다 (USD 2자리, JPY Cross Rate 5자리) */
   digits?: number;
+  /** 숫자로만 된 문자열(우편번호·PNU)을 엑셀이 숫자로 바꿔 앞자리 0 이나 끝자리를 잃지 않게 텍스트로 붙인다 */
+  asText?: boolean;
   /** 엑셀 열 너비 (문자 수) */
   width?: number;
   /** 머리글 칸 음영 — 이자율 표에서 고른 만기 열 */

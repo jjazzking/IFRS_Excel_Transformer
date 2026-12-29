@@ -13,6 +13,7 @@ import {
   Landmark,
   ScrollText,
   MapPin,
+  Mailbox,
   FileSearch,
   TrendingUp,
 } from 'lucide-react';
@@ -24,6 +25,7 @@ export type WorkspaceId =
   | 'minutes'
   | 'litigation'
   | 'landprice'
+  | 'postcode'
   | 'stocks'
   | 'dart';
 
@@ -130,6 +132,18 @@ export const WORKSPACES: WorkspaceMeta[] = [
     icon: MapPin,
     status: 'ready',
     accent: 'teal',
+  },
+  {
+    id: 'postcode',
+    name: '우편번호 확인',
+    tagline: '주소와 우편번호가 서로 맞는지 한 번에 확인한다',
+    description:
+      '조회서 발송처처럼 주소와 우편번호가 든 범위를 그대로 복사해 붙여넣으면, 우편번호가 주소와 맞는지 행마다 판정하고 틀린 곳에는 맞는 번호를 적어 준다.',
+    leftPane: '엑셀에서 복사한 주소·우편번호 붙여넣기',
+    rightPane: '행별 판정 + 맞는 우편번호 + 엑셀 미리보기',
+    icon: Mailbox,
+    status: 'ready',
+    accent: 'rose',
   },
   {
     id: 'stocks',
