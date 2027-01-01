@@ -1,8 +1,8 @@
 {
  "year": 2026,
  "source": "금융투자협회 채권정보센터 — 신용등급 속보 (채권)",
- "fetchedAt": "2026-12-31T18:07:05+00:00",
- "count": 64682,
+ "fetchedAt": "2027-01-01T18:29:12+00:00",
+ "count": 64683,
  "events": [
   {"date":"2026-01-02","company":"(주)아이엠증권","agency":"A15001","grade":"A+","outlook":"안정적","watch":"","issue":"374(미발행)"},
   {"date":"2026-01-02","company":"(주)아이엠증권","agency":"A15001","grade":"A+","outlook":"안정적","watch":"","issue":"73(DLB)(미발행)"},
@@ -63683,6 +63683,7 @@
   {"date":"2026-11-30","company":"(주)아이엠뱅크","agency":"A10001","grade":"AAA","outlook":"안정적","watch":"","issue":"47-12"},
   {"date":"2026-11-30","company":"(주)아이엠뱅크","agency":"A10001","grade":"AAA","outlook":"안정적","watch":"","issue":"아이엠뱅크47-12이(변)12A-08"},
   {"date":"2026-11-30","company":"(주)아이엠뱅크","agency":"A10001","grade":"AAA","outlook":"안정적","watch":"","issue":"아이엠뱅크47-12이(변)12A03"},
+  {"date":"2026-11-30","company":"(주)아이엠뱅크","agency":"A15001","grade":"AAA","outlook":"안정적","watch":"","issue":"47-12이(변)12A-08"},
   {"date":"2026-11-30","company":"(주)아이엠뱅크","agency":"A15001","grade":"AAA","outlook":"안정적","watch":"","issue":"47-12이(변)12A03"},
   {"date":"2026-11-30","company":"(주)아이엠뱅크","agency":"A15002","grade":"AAA","outlook":"안정적","watch":"","issue":"아이엠뱅크47-12이(변)12A-08"},
   {"date":"2026-11-30","company":"(주)아이엠뱅크","agency":"A15002","grade":"AAA","outlook":"안정적","watch":"","issue":"아이엠뱅크47-12이(변)12A03"},
